@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bienvenida, musa mía</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (con fallbacks elegantes por si no hay internet) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #071410;
+      --bg-pine: #0d241d;
+      --gold: #e5c158;
+      --gold-light: #f8e5a0;
+      --velvet-red: #8b1e24;
+      --crimson: #b02a30;
+      --cream: #faf3e0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 18%, #1a3f33 0%, #0b1d17 55%, #06110e 100%);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    .font-serif-title {
+      font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-serif-soft {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Canvas de nieve */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Guirnalda superior de luces */
+    .fairy-wire {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 44px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .twinkle-1 { animation: twinkle 2.4s ease-in-out infinite; }
+    .twinkle-2 { animation: twinkle 3.1s ease-in-out infinite 0.7s; }
+    .twinkle-3 { animation: twinkle 2.8s ease-in-out infinite 1.3s; }
+
+    /* Tarjeta brillante de bienvenida */
+    .welcome-card {
+      background: linear-gradient(145deg, rgba(139, 30, 36, 0.94) 0%, rgba(92, 16, 22, 0.97) 100%);
+      border: 2px solid rgba(229, 193, 88, 0.78);
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.6),
+        0 0 42px rgba(229, 193, 88, 0.25),
+        inset 0 0 26px rgba(229, 193, 88, 0.14);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .welcome-card:hover,
+    .welcome-card:active {
+      transform: scale(1.025);
+      box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.65),
+        0 0 60px rgba(229, 193, 88, 0.42),
+        inset 0 0 30px rgba(229, 193, 88, 0.22);
+    }
+
+    .shimmer-sweep {
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(248, 229, 160, 0.08) 40%,
+        rgba(248, 229, 160, 0.28) 50%,
+        rgba(248, 229, 160, 0.08) 60%,
+        transparent 100%
+      );
+      animation: shimmer 4.6s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes shimmer {
+      0% { left: -120%; }
+      45%, 100% { left: 160%; }
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .float-soft {
+      animation: floatSoft 4s ease-in-out infinite;
+    }
+
+    /* Transiciones entre pantallas */
+    .screen {
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96);
+      position: fixed;
+      inset: 0;
+      visibility: hidden;
+    }
+
+    /* Regalos con silueta personalizada */
+    .gift-item {
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.28s ease, border-color 0.25s ease;
+      position: relative;
+    }
+
+    .gift-item:hover,
+    .gift-item:focus-visible {
+      transform: translateY(-6px) scale(1.05);
+      filter: drop-shadow(0 12px 22px rgba(229, 193, 88, 0.42));
+      outline: none;
+    }
+
+    .gift-item:active {
+      transform: scale(0.96);
+    }
+
+    .gift-svg {
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      background: rgba(4, 11, 9, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-card {
+      background: linear-gradient(165deg, #132e25 0%, #0b1d17 100%);
+      border: 1.5px solid rgba(229, 193, 88, 0.58);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(229, 193, 88, 0.16);
+      animation: modalPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(18px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Estrella del árbol */
+    @keyframes starGlow {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(248, 229, 160, 0.85)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 22px rgba(248, 229, 160, 1)); transform: scale(1.06); }
+    }
+
+    .tree-star {
+      transform-origin: 200px 44px;
+      animation: starGlow 2.8s ease-in-out infinite;
+    }
+
+    .toast {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen flex flex-col">
+
+  <!-- Patrones SVG para los papeles de regalo -->
+  <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+    <defs>
+      <pattern id="wrap-crimson" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <rect width="14" height="14" fill="#9b2226" />
+        <line x1="0" y1="0" x2="0" y2="14" stroke="#e5c158" stroke-width="2.4" stroke-opacity="0.7" />
+        <line x1="7" y1="0" x2="7" y2="14" stroke="#f8e5a0" stroke-width="0.9" stroke-opacity="0.45" />
+      </pattern>
+
+      <pattern id="wrap-emerald" width="14" height="14" patternUnits="userSpaceOnUse">
+        <rect width="14" height="14" fill="#1b5e43" />
+        <circle cx="4" cy="4" r="1.4" fill="#f0d27a" fill-opacity="0.85" />
+        <circle cx="11" cy="10" r="1.1" fill="#faf3e0" fill-opacity="0.65" />
+      </pattern>
+
+      <pattern id="wrap-gold" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect width="16" height="16" fill="#c79e3c" />
+        <path d="M8 2 L9.5 6.5 L14 8 L9.5 9.5 L8 14 L6.5 9.5 L2 8 L6.5 6.5 Z" fill="#faf3e0" fill-opacity="0.45" />
+      </pattern>
+
+      <pattern id="wrap-burgundy" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect width="16" height="16" fill="#6b1a2a" />
+        <path d="M0 8 H16 M8 0 V16" stroke="#e5c158" stroke-width="1.3" stroke-opacity="0.45" />
+        <path d="M0 3 H16 M3 0 V16" stroke="#b02a30" stroke-width="1.8" stroke-opacity="0.45" />
+      </pattern>
+
+      <pattern id="wrap-navy" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect width="16" height="16" fill="#1c3554" />
+        <circle cx="4" cy="4" r="1.2" fill="#f8e5a0" fill-opacity="0.8" />
+        <path d="M12 9 v4 M10 11 h4" stroke="#faf3e0" stroke-width="1" stroke-opacity="0.7" />
+      </pattern>
+
+      <pattern id="wrap-cream" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+        <rect width="12" height="12" fill="#e8dcc0" />
+        <line x1="0" y1="0" x2="0" y2="12" stroke="#9b2226" stroke-width="3" stroke-opacity="0.78" />
+        <line x1="6" y1="0" x2="6" y2="12" stroke="#1b5e43" stroke-width="1.3" stroke-opacity="0.6" />
+      </pattern>
+
+      <pattern id="wrap-pine" width="14" height="12" patternUnits="userSpaceOnUse">
+        <rect width="14" height="12" fill="#214d3b" />
+        <path d="M0 9 L7 3 L14 9" fill="none" stroke="#e5c158" stroke-width="1.3" stroke-opacity="0.6" />
+      </pattern>
+
+      <pattern id="wrap-berry" width="12" height="12" patternUnits="userSpaceOnUse">
+        <rect width="12" height="12" fill="#82202f" />
+        <circle cx="3" cy="3" r="1.1" fill="#f8e5a0" fill-opacity="0.8" />
+        <circle cx="9" cy="8" r="1.5" fill="#e5c158" stroke-opacity="0.55" />
+      </pattern>
+    </defs>
+  </svg>
+
+  <!-- Nieve animada -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Guirnalda superior de luces -->
+  <svg class="fairy-wire" viewBox="0 0 800 44" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-10,6 Q100,32 200,10 T400,12 T600,10 T810,8" fill="none" stroke="#1e3d32" stroke-width="1.8" />
+    <circle cx="40" cy="18" r="4" fill="#ffe79e" class="twinkle-1" />
+    <circle cx="105" cy="24" r="3.5" fill="#ffd26a" class="twinkle-2" />
+    <circle cx="170" cy="16" r="4" fill="#fff0bd" class="twinkle-3" />
+    <circle cx="245" cy="16" r="3.5" fill="#ffd26a" class="twinkle-1" />
+    <circle cx="320" cy="24" r="4" fill="#ffe79e" class="twinkle-2" />
+    <circle cx="400" cy="13" r="4.2" fill="#fff0bd" class="twinkle-3" />
+    <circle cx="480" cy="22" r="3.5" fill="#ffd26a" class="twinkle-1" />
+    <circle cx="560" cy="17" r="4" fill="#ffe79e" class="twinkle-2" />
+    <circle cx="640" cy="22" r="3.5" fill="#fff0bd" class="twinkle-3" />
+    <circle cx="720" cy="16" r="4" fill="#ffd26a" class="twinkle-1" />
+    <circle cx="775" cy="12" r="3.5" fill="#ffe79e" class="twinkle-2" />
+  </svg>
+
+  <!-- ==================== PANTALLA 1: BIENVENIDA ==================== -->
+  <section id="welcome-screen" class="screen relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-5 py-12 text-center">
+    <div id="welcome-trigger" role="button" tabindex="0" aria-label="Toca para abrir tu sorpresa" class="welcome-card float-soft w-full max-w-md rounded-3xl px-7 py-10 sm:px-10 sm:py-12 cursor-pointer select-none">
+      <div class="shimmer-sweep"></div>
+      <div class="pointer-events-none absolute inset-3 rounded-2xl border border-[#e5c158]/45"></div>
+
+      <!-- Detalle superior de estrella y acebo -->
+      <div class="flex items-center justify-center mb-5">
+        <svg width="78" height="36" viewBox="0 0 78 36" fill="none">
+          <path d="M35 20 C25 10, 12 12, 8 22 C18 24, 27 25, 35 20 Z" fill="#1f6a4a" stroke="#e5c158" stroke-width="1" />
+          <path d="M43 20 C53 10, 66 12, 70 22 C60 24, 51 25, 43 20 Z" fill="#1f6a4a" stroke="#e5c158" stroke-width="1" />
+          <path d="M39 2 L42.5 11.5 L52 15 L42.5 18.5 L39 28 L35.5 18.5 L26 15 L35.5 11.5 Z" fill="#f8e5a0" />
+          <circle cx="34" cy="23" r="3" fill="#e5c158" />
+          <circle cx="44" cy="23" r="3" fill="#e5c158" />
+        </svg>
+      </div>
+
+      <p class="font-serif-soft italic text-[#f8e5a0]/90 text-lg sm:text-xl tracking-wide mb-2">
+        Feliz Navidad
+      </p>
+
+      <h1 class="font-serif-title text-4xl sm:text-5xl font-bold leading-tight text-[#faf3e0] drop-shadow-md">
+        Bienvenida, musa mía
+      </h1>
+
+      <div class="w-24 h-px mx-auto my-6 bg-gradient-to-r from-transparent via-[#e5c158] to-transparent"></div>
+
+      <p class="font-serif-soft text-[#f8e5a0]/90 text-base sm:text-lg leading-relaxed px-2">
+        Debajo del árbol guardé ocho pedacitos de nuestra historia, envueltos con cariño para ti.
+      </p>
+
+      <div class="mt-8 inline-flex items-center gap-2 rounded-full bg-[#e5c158]/15 border border-[#e5c158]/60 px-5 py-2.5 text-sm font-medium text-[#f8e5a0]">
+        <span>Toca para abrir tu sorpresa</span>
+        <svg class="w-4 h-4 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANTALLA 2: ÁRBOL Y REGALOS ==================== -->
+  <section id="tree-screen" class="screen screen-hidden relative z-10 min-h-screen w-full flex flex-col items-center px-4 pt-12 pb-16">
+    <!-- Barra superior -->
+    <div class="w-full max-w-2xl flex items-center justify-between mb-2 px-1">
+      <button id="back-to-welcome" type="button" class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-[#f8e5a0]/85 hover:text-[#f8e5a0] transition px-3 py-1.5 rounded-full bg-[#0d241d]/70 border border-[#e5c158]/30">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Inicio</span>
+      </button>
+
+      <button id="toggle-edit-mode" type="button" class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-[#f8e5a0] hover:bg-[#e5c158]/20 transition px-3.5 py-1.5 rounded-full bg-[#0d241d]/80 border border-[#e5c158]/50">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6-6 3 3-6 6H9v-3z" />
+        </svg>
+        <span id="edit-mode-label">Modo Edición</span>
+      </button>
+    </div>
+
+    <!-- Título -->
+    <div class="text-center max-w-md mx-auto mt-1 mb-2">
+      <h2 class="font-serif-title text-2xl sm:text-3xl text-[#faf3e0]">
+        Tu árbol de recuerdos
+      </h2>
+      <p class="font-serif-soft italic text-[#f8e5a0]/85 text-base sm:text-lg mt-0.5">
+        Toca cada regalo envuelto para descubrir su foto
+      </p>
+    </div>
+
+    <!-- Aviso de Modo Edición -->
+    <div id="edit-banner" class="hidden w-full max-w-md mx-auto mb-3 rounded-2xl bg-[#8b1e24]/85 border border-[#e5c158]/60 px-4 py-2.5 text-center text-xs sm:text-sm text-[#faf3e0] shadow-lg">
+      <p class="font-medium text-[#f8e5a0]">Modo Edición activado</p>
+      <p class="text-[11px] sm:text-xs opacity-90 mt-0.5">Toca cualquier regalo para adjuntar o cambiar su foto y dedicatoria localmente.</p>
+    </div>
+
+    <!-- Árbol de Navidad iluminado -->
+    <div class="relative w-full max-w-[330px] sm:max-w-[380px] mx-auto -mb-5 sm:-mb-7 z-10 pointer-events-none select-none">
+      <svg viewBox="0 0 400 355" class="w-full h-auto overflow-visible" aria-label="Árbol de Navidad iluminado">
+        <defs>
+          <radialGradient id="tree-glow" cx="50%" cy="48%" r="50%">
+            <stop offset="0%" stop-color="#e5c158" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#e5c158" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="pine-grad-1" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#22624a" />
+            <stop offset="100%" stop-color="#113729" />
+          </linearGradient>
+          <linearGradient id="pine-grad-2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1d5641" />
+            <stop offset="100%" stop-color="#0d2c21" />
+          </linearGradient>
+        </defs>
+
+        <ellipse cx="200" cy="185" rx="175" ry="155" fill="url(#tree-glow)" />
+
+        <!-- Tronco -->
+        <rect x="178" y="295" width="44" height="46" rx="6" fill="#4a2e1d" />
+        <rect x="186" y="295" width="12" height="46" fill="#5c3a25" opacity="0.6" />
+
+        <!-- Base -->
+        <ellipse cx="200" cy="340" rx="135" ry="15" fill="#faf3e0" opacity="0.16" />
+
+        <!-- Capas del árbol -->
+        <path d="M200 165 L52 302 Q200 322 348 302 Z" fill="url(#pine-grad-2)" stroke="#0a2018" stroke-width="2" />
+        <path d="M200 122 L76 245 Q200 264 324 245 Z" fill="url(#pine-grad-1)" stroke="#0a2018" stroke-width="2" />
+        <path d="M200 82 L106 190 Q200 206 294 190 Z" fill="url(#pine-grad-2)" stroke="#0a2018" stroke-width="2" />
+        <path d="M200 46 L138 134 Q200 148 262 134 Z" fill="url(#pine-grad-1)" stroke="#0a2018" stroke-width="2" />
+
+        <!-- Guirnaldas doradas -->
+        <path d="M148 122 Q200 142 252 122" fill="none" stroke="#e5c158" stroke-width="2.4" stroke-dasharray="4 3" opacity="0.85" />
+        <path d="M118 178 Q200 208 282 178" fill="none" stroke="#e5c158" stroke-width="2.6" stroke-dasharray="5 3" opacity="0.85" />
+        <path d="M88 238 Q200 274 312 238" fill="none" stroke="#e5c158" stroke-width="2.8" stroke-dasharray="5 4" opacity="0.85" />
+        <path d="M68 292 Q200 326 332 292" fill="none" stroke="#e5c158" stroke-width="2.8" stroke-dasharray="5 4" opacity="0.75" />
+
+        <!-- Esferas -->
+        <circle cx="176" cy="112" r="7" fill="#b02a30" />
+        <circle cx="222" cy="124" r="6.5" fill="#e5c158" />
+        <circle cx="152" cy="170" r="8" fill="#e5c158" />
+        <circle cx="206" cy="182" r="7.5" fill="#b02a30" />
+        <circle cx="248" cy="166" r="7" fill="#faf3e0" opacity="0.9" />
+        <circle cx="122" cy="228" r="8.5" fill="#b02a30" />
+        <circle cx="178" cy="242" r="8" fill="#faf3e0" opacity="0.88" />
+        <circle cx="238" cy="236" r="8.5" fill="#e5c158" />
+        <circle cx="282" cy="224" r="7.5" fill="#b02a30" />
+        <circle cx="102" cy="286" r="9" fill="#e5c158" />
+        <circle cx="160" cy="296" r="8.5" fill="#b02a30" />
+        <circle cx="228" cy="298" r="8.5" fill="#b02a30" />
+        <circle cx="292" cy="284" r="9" fill="#e5c158" />
+
+        <!-- Luces cálidas parpadeantes -->
+        <circle cx="195" cy="94" r="3.5" fill="#fff0bd" class="twinkle-1" />
+        <circle cx="166" cy="144" r="3.5" fill="#ffd26a" class="twinkle-2" />
+        <circle cx="235" cy="148" r="3.5" fill="#fff0bd" class="twinkle-3" />
+        <circle cx="136" cy="198" r="3.5" fill="#ffe79e" class="twinkle-1" />
+        <circle cx="264" cy="198" r="3.5" fill="#ffd26a" class="twinkle-2" />
+        <circle cx="192" cy="212" r="3.5" fill="#fff0bd" class="twinkle-3" />
+        <circle cx="144" cy="264" r="3.5" fill="#ffd26a" class="twinkle-2" />
+        <circle cx="204" cy="268" r="3.5" fill="#ffe79e" class="twinkle-1" />
+        <circle cx="262" cy="260" r="3.5" fill="#fff0bd" class="twinkle-3" />
+
+        <!-- Estrella -->
+        <g class="tree-star">
+          <path d="M200 10 L209 32 L233 34 L214 49 L220 72 L200 59 L180 72 L186 49 L167 34 L191 32 Z" fill="#f8e5a0" stroke="#e5c158" stroke-width="1.5" />
+          <circle cx="200" cy="44" r="6" fill="#fff9e2" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Cuadrícula de los 8 regalos -->
+    <div id="gifts-grid" class="relative z-20 w-full max-w-3xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5 px-2 pt-3"></div>
+
+    <p class="mt-10 text-center font-serif-soft italic text-[#f8e5a0]/65 text-sm">
+      Hecho con todo mi cariño para ti
+    </p>
+  </section>
+
+  <!-- ==================== MODAL: FOTO Y DEDICATORIA ==================== -->
+  <div id="gift-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card relative w-full max-w-md rounded-3xl p-5 sm:p-6 max-h-[92vh] overflow-y-auto">
+      <button id="close-modal" type="button" aria-label="Cerrar regalo" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#071410]/80 border border-[#e5c158]/40 text-[#f8e5a0] flex items-center justify-center hover:bg-[#8b1e24] transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="text-center pr-6 pl-6 mb-4">
+        <p id="modal-gift-index" class="text-[11px] uppercase tracking-[0.2em] text-[#e5c158]/80 font-medium mb-1">Recuerdo 1 de 8</p>
+        <h3 id="modal-title" class="font-serif-title text-2xl sm:text-3xl text-[#faf3e0]">Una banca del parque</h3>
+      </div>
+
+      <!-- Marco de foto -->
+      <div class="relative w-full rounded-2xl overflow-hidden bg-[#071410] border border-[#e5c158]/40 shadow-inner aspect-[4/3] flex items-center justify-center mb-4">
+        <img id="modal-photo" src="" alt="Foto del recuerdo" class="w-full h-full object-cover hidden" />
+
+        <!-- Estado cuando no se encuentra la foto -->
+        <div id="modal-placeholder" class="flex flex-col items-center justify-center text-center px-5 py-6">
+          <div class="w-12 h-12 rounded-full bg-[#e5c158]/15 border border-[#e5c158]/40 flex items-center justify-center mb-3 text-[#f8e5a0]">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <p class="font-serif-soft italic text-[#f8e5a0] text-lg mb-1">Aquí va nuestro recuerdo</p>
+          <p id="placeholder-filename" class="text-xs text-[#faf3e0]/70 mb-4">Archivo esperado: foto1.jpg</p>
+          <label for="photo-file-input" class="cursor-pointer inline-flex items-center gap-2 rounded-full bg-[#8b1e24] hover:bg-[#a3252c] border border-[#e5c158]/70 px-4 py-2 text-xs sm:text-sm font-medium text-[#faf3e0] transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Adjuntar foto</span>
+          </label>
+        </div>
+
+        <input id="photo-file-input" type="file" accept="image/*" class="hidden" />
+      </div>
+
+      <!-- Dedicatoria -->
+      <div id="caption-view" class="text-center px-2 mb-3">
+        <p id="modal-caption-text" class="font-serif-soft italic text-[#f8e5a0]/95 text-lg leading-relaxed">
+          Un instante que guardo siempre conmigo.
+        </p>
+      </div>
+
+      <!-- Panel de edición -->
+      <div id="modal-edit-panel" class="hidden border-t border-[#e5c158]/25 pt-4 mt-2 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="photo-file-input" class="flex-1 text-center cursor-pointer rounded-xl bg-[#e5c158]/15 hover:bg-[#e5c158]/25 border border-[#e5c158]/50 px-3 py-2 text-xs sm:text-sm font-medium text-[#f8e5a0] transition">
+            Cambiar / Adjuntar foto
+          </label>
+          <button id="remove-photo-btn" type="button" class="hidden rounded-xl bg-[#8b1e24]/60 hover:bg-[#8b1e24] border border-[#e5c158]/30 px-3 py-2 text-xs text-[#faf3e0] transition">
+            Quitar
+          </button>
+        </div>
+
+        <div>
+          <label for="caption-input" class="block text-xs text-[#f8e5a0]/80 mb-1">Dedicatoria para este recuerdo:</label>
+          <textarea id="caption-input" rows="2" placeholder="Escribe un mensajito especial..." class="w-full rounded-xl bg-[#071410] border border-[#e5c158]/40 px-3 py-2 text-sm text-[#faf3e0] placeholder-[#faf3e0]/35 focus:outline-none focus:border-[#e5c158]"></textarea>
+        </div>
+
+        <button id="save-caption-btn" type="button" class="w-full rounded-xl bg-[#e5c158] hover:bg-[#f0cf70] text-[#071410] font-semibold text-sm py-2.5 transition">
+          Guardar recuerdo
+        </button>
+      </div>
+
+      <div class="flex items-center justify-center mt-2">
+        <button id="modal-quick-edit-toggle" type="button" class="text-[11px] text-[#f8e5a0]/65 hover:text-[#f8e5a0] underline underline-offset-4 transition">
+          Editar foto o dedicatoria
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aviso flotante -->
+  <div id="toast" class="toast fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-3 rounded-full bg-[#132e25] border border-[#e5c158]/70 px-5 py-2 text-xs sm:text-sm text-[#f8e5a0] shadow-xl">
+    Guardado
+  </div>
+
+  <script>
+    // ==================== LOS 8 REGALOS (con foto5.webp para el proyector) ====================
+    const giftsData = [
+      {
+        id: 1,
+        name: "Una banca del parque",
+        file: "foto1.jpg",
+        defaultCaption: "Donde el tiempo se detuvo un ratito solo para nosotros.",
+        svg: `
+          <svg viewBox="0 0 130 96" class="w-full h-24 gift-svg" aria-hidden="true">
+            <g stroke="#e5c158" stroke-width="1.6" stroke-linejoin="round">
+              <rect x="14" y="20" width="102" height="24" rx="6" fill="url(#wrap-crimson)" />
+              <line x1="16" y1="32" x2="114" y2="32" stroke="#f8e5a0" stroke-width="1.1" stroke-dasharray="3 2" opacity="0.65" />
+              <path d="M10 49 L120 49 L114 66 L16 66 Z" fill="url(#wrap-crimson)" />
+              <rect x="24" y="65" width="11" height="21" rx="3" fill="url(#wrap-crimson)" />
+              <rect x="95" y="65" width="11" height="21" rx="3" fill="url(#wrap-crimson)" />
+              <path d="M62 20 L68 20 L68 66 L62 66 Z" fill="#e5c158" stroke="none" />
+              <path d="M14 55 L117 55 L116 59 L13 59 Z" fill="#e5c158" stroke="none" />
+              <path d="M65 20 C54 6, 44 12, 54 20 Z" fill="#f8e5a0" />
+              <path d="M65 20 C76 6, 86 12, 76 20 Z" fill="#f8e5a0" />
+              <circle cx="65" cy="20" r="4" fill="#d9ad3c" />
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 2,
+        name: "Una nube de lluvia",
+        file: "foto2.jpg",
+        defaultCaption: "Incluso los días grises brillan cuando estás cerca.",
+        svg: `
+          <svg viewBox="0 0 130 96" class="w-full h-24 gift-svg" aria-hidden="true">
+            <g stroke="#e5c158" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M30 58 H99 C110 58 117 50 116 40 C115 31 107 24 98 25 C95 14 84 8 72 11 C64 13 59 19 57 25 C46 21 34 26 31 36 C21 37 14 44 16 51 C18 56 23 58 30 58 Z" fill="url(#wrap-navy)" />
+              <path d="M60 15 Q68 38 62 58" fill="none" stroke="#e5c158" stroke-width="5" />
+              <path d="M18 46 Q65 52 115 44" fill="none" stroke="#e5c158" stroke-width="3.5" />
+              <path d="M62 20 C51 8, 42 15, 53 23 Z" fill="#f8e5a0" />
+              <path d="M62 20 C73 8, 82 15, 71 23 Z" fill="#f8e5a0" />
+              <circle cx="62" cy="21" r="3.8" fill="#d9ad3c" />
+              <path d="M38 66 Q32 76 38 80 Q44 76 38 66 Z" fill="url(#wrap-navy)" />
+              <path d="M64 68 Q58 79 64 84 Q70 79 64 68 Z" fill="url(#wrap-navy)" />
+              <path d="M90 66 Q84 76 90 80 Q96 76 90 66 Z" fill="url(#wrap-navy)" />
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 3,
+        name: "Unos binoculares",
+        file: "foto3.jpg",
+        defaultCaption: "Me encanta imaginar todo lo que nos falta ver juntos.",
+        svg: `
+          <svg viewBox="0 0 130 96" class="w-full h-24 gift-svg" aria-hidden="true">
+            <g stroke="#e5c158" stroke-width="1.6" stroke-linejoin="round">
+              <rect x="52" y="34" width="26" height="20" rx="4" fill="url(#wrap-emerald)" />
+              <path d="M36 18 L52 18 L56 76 L20 76 Z" fill="url(#wrap-emerald)" />
+              <ellipse cx="38" cy="76" rx="18" ry="6" fill="url(#wrap-emerald)" />
+              <path d="M78 18 L94 18 L110 76 L74 76 Z" fill="url(#wrap-emerald)" />
+              <ellipse cx="92" cy="76" rx="18" ry="6" fill="url(#wrap-emerald)" />
+              <path d="M27 50 L54 50 L55 55 L25 55 Z" fill="#b02a30" stroke="none" />
+              <path d="M76 50 L103 50 L105 55 L75 55 Z" fill="#b02a30" stroke="none" />
+              <rect x="62" y="34" width="6" height="20" fill="#e5c158" stroke="none" />
+              <path d="M65 34 C53 20, 44 26, 56 36 Z" fill="#f8e5a0" />
+              <path d="M65 34 C77 20, 86 26, 74 36 Z" fill="#f8e5a0" />
+              <circle cx="65" cy="35" r="4" fill="#b02a30" />
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 4,
+        name: "Un brazo de humano",
+        file: "foto4.jpg",
+        defaultCaption: "El abrazo y la fuerza que siempre me hace sentir en casa.",
+        svg: `
+          <svg viewBox="0 0 130 96" class="w-full h-24 gift-svg" aria-hidden="true">
+            <g stroke="#e5c158" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M22 68 C20 50, 32 42, 48 44 C56 45, 64 49, 72 48 C78 40, 84 26, 92 20 C98 15, 108 18, 108 26 C108 32, 102 36, 98 38 C96 52, 88 68, 72 74 C52 82, 24 82, 22 68 Z" fill="url(#wrap-gold)" />
+              <path d="M52 44 Q48 62 52 79" fill="none" stroke="#8b1e24" stroke-width="4.5" />
+              <path d="M84 35 Q94 42 98 48" fill="none" stroke="#8b1e24" stroke-width="4.5" />
+              <path d="M53 56 C41 44, 35 53, 47 60 Z" fill="#b02a30" />
+              <path d="M53 56 C65 44, 71 53, 59 60 Z" fill="#b02a30" />
+              <circle cx="53" cy="57" r="3.8" fill="#f8e5a0" />
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 5,
+        name: "Un proyector de película",
+        file: "foto5.webp",
+        defaultCaption: "Nuestras risas son mi película favorita.",
+        svg: `
+          <svg viewBox="0 0 130 96" class="w-full h-24 gift-svg" aria-hidden="true">
+            <g stroke="#e5c158" stroke-width="1.6" stroke-linejoin="round">
+              <circle cx="42" cy="28" r="16" fill="url(#wrap-burgundy)" />
+              <circle cx="78" cy="28" r="15" fill="url(#wrap-burgundy)" />
+              <rect x="28" y="42" width="64" height="32" rx="6" fill="url(#wrap-burgundy)" />
+              <path d="M92 50 L114 43 L114 71 L92 64 Z" fill="url(#wrap-burgundy)" />
+              <rect x="38" y="74" width="10" height="10" rx="2" fill="url(#wrap-burgundy)" />
+              <rect x="72" y="74" width="10" height="10" rx="2" fill="url(#wrap-burgundy)" />
+              <rect x="57" y="42" width="6" height="32" fill="#e5c158" stroke="none" />
+              <rect x="28" y="55" width="64" height="5" fill="#e5c158" stroke="none" />
+              <path d="M60 42 C48 28, 40 36, 52 45 Z" fill="#f8e5a0" />
+              <path d="M60 42 C72 28, 80 36, 68 45 Z" fill="#f8e5a0" />
+              <circle cx="60" cy="43" r="3.8" fill="#d9ad3c" />
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 6,
+        name: "Un bus",
+        file: "foto6.jpg",
+        defaultCaption: "No importa el destino si el viaje es contigo.",
+        svg: `
+          <svg viewBox="0 0 130 96" class="w-full h-24 gift-svg" aria-hidden="true">
+            <g stroke="#e5c158" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M18 32 Q18 24 28 24 H100 Q112 24 114 36 L116 66 Q116 70 110 70 H20 Q16 70 16 64 Z" fill="url(#wrap-cream)" />
+              <rect x="17" y="46" width="98" height="6" fill="#9b2226" stroke="none" />
+              <rect x="61" y="24" width="6" height="46" fill="#9b2226" stroke="none" />
+              <circle cx="38" cy="70" r="11" fill="url(#wrap-cream)" />
+              <circle cx="94" cy="70" r="11" fill="url(#wrap-cream)" />
+              <path d="M64 24 C52 10, 42 18, 54 26 Z" fill="#b02a30" />
+              <path d="M64 24 C76 10, 86 18, 74 26 Z" fill="#b02a30" />
+              <circle cx="64" cy="24" r="4" fill="#f8e5a0" />
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 7,
+        name: "Una palmera",
+        file: "foto7.jpg",
+        defaultCaption: "Calidez, brisa y la paz que siento al mirarte.",
+        svg: `
+          <svg viewBox="0 0 130 96" class="w-full h-24 gift-svg" aria-hidden="true">
+            <g stroke="#e5c158" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M58 84 Q56 58 64 38 L73 39 Q65 60 70 84 Z" fill="url(#wrap-pine)" />
+              <path d="M66 36 C50 22, 32 24, 22 36 C38 35, 52 38, 66 36 Z" fill="url(#wrap-pine)" />
+              <path d="M66 36 C84 22, 102 24, 110 36 C94 35, 80 38, 66 36 Z" fill="url(#wrap-pine)" />
+              <path d="M66 36 C50 14, 34 10, 26 16 C40 20, 52 28, 66 36 Z" fill="url(#wrap-pine)" />
+              <path d="M66 36 C82 14, 98 10, 106 16 C92 20, 80 28, 66 36 Z" fill="url(#wrap-pine)" />
+              <path d="M57 62 L71 60" stroke="#e5c158" stroke-width="4.5" />
+              <path d="M67 36 C55 24, 48 33, 59 39 Z" fill="#b02a30" />
+              <path d="M67 36 C79 24, 86 33, 75 39 Z" fill="#b02a30" />
+              <circle cx="67" cy="36" r="4" fill="#f8e5a0" />
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 8,
+        name: "Una montaña",
+        file: "foto8.jpg",
+        defaultCaption: "Contigo cualquier cima parece posible.",
+        svg: `
+          <svg viewBox="0 0 130 96" class="w-full h-24 gift-svg" aria-hidden="true">
+            <g stroke="#e5c158" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M12 80 L46 36 L80 80 Z" fill="url(#wrap-berry)" />
+              <path d="M40 80 L76 18 L118 80 Z" fill="url(#wrap-berry)" />
+              <path d="M60 46 L94 46" stroke="#e5c158" stroke-width="4.5" />
+              <path d="M76 18 L76 80" stroke="#e5c158" stroke-width="4.5" />
+              <path d="M76 18 C64 6, 56 14, 67 22 Z" fill="#f8e5a0" />
+              <path d="M76 18 C88 6, 96 14, 85 22 Z" fill="#f8e5a0" />
+              <circle cx="76" cy="19" r="3.8" fill="#d9ad3c" />
+            </g>
+          </svg>
+        `
+      }
+    ];
+
+    // ==================== ESTADO Y ALMACENAMIENTO LOCAL ====================
+    const STORAGE_KEY = "navidad_musa_regalos_v2";
+    let savedData = {};
+    let isEditMode = false;
+    let activeGiftId = null;
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) savedData = JSON.parse(raw);
+    } catch (err) {
+      savedData = {};
+    }
+
+    function persistData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+        return true;
+      } catch (err) {
+        showToast("Espacio lleno en este navegador (usa fotos más ligeras)");
+        return false;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-3");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-3");
+      }, 2400);
+    }
+
+    // ==================== REFERENCIAS DEL DOM ====================
+    const welcomeScreen = document.getElementById("welcome-screen");
+    const treeScreen = document.getElementById("tree-screen");
+    const welcomeTrigger = document.getElementById("welcome-trigger");
+    const backBtn = document.getElementById("back-to-welcome");
+    const toggleEditBtn = document.getElementById("toggle-edit-mode");
+    const editModeLabel = document.getElementById("edit-mode-label");
+    const editBanner = document.getElementById("edit-banner");
+    const giftsGrid = document.getElementById("gifts-grid");
+
+    const modal = document.getElementById("gift-modal");
+    const closeModalBtn = document.getElementById("close-modal");
+    const modalIndex = document.getElementById("modal-gift-index");
+    const modalTitle = document.getElementById("modal-title");
+    const modalPhoto = document.getElementById("modal-photo");
+    const modalPlaceholder = document.getElementById("modal-placeholder");
+    const placeholderFilename = document.getElementById("placeholder-filename");
+    const photoInput = document.getElementById("photo-file-input");
+    const modalCaptionText = document.getElementById("modal-caption-text");
+    const modalEditPanel = document.getElementById("modal-edit-panel");
+    const captionInput = document.getElementById("caption-input");
+    const saveCaptionBtn = document.getElementById("save-caption-btn");
+    const removePhotoBtn = document.getElementById("remove-photo-btn");
+    const quickEditToggle = document.getElementById("modal-quick-edit-toggle");
+
+    // ==================== RENDERIZAR LOS 8 REGALOS ====================
+    function renderGifts() {
+      giftsGrid.innerHTML = "";
+      giftsData.forEach((gift) => {
+        const entry = savedData[gift.id] || {};
+        const hasCustomPhoto = Boolean(entry.photo);
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className =
+          "gift-item flex flex-col items-center justify-end p-2.5 rounded-2xl bg-[#0d241d]/55 border border-[#e5c158]/25 hover:border-[#e5c158]/70 backdrop-blur-sm";
+        card.setAttribute("aria-label", `Abrir regalo: ${gift.name}`);
+        card.innerHTML = `
+          ${hasCustomPhoto || isEditMode ? `<span class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full ${hasCustomPhoto ? "bg-[#e5c158]" : "bg-[#b02a30]"} shadow"></span>` : ""}
+          <div class="w-full flex items-center justify-center">
+            ${gift.svg}
+          </div>
+          <span class="mt-1.5 text-xs sm:text-[13px] font-serif-soft font-semibold tracking-wide text-[#faf3e0] text-center leading-tight">
+            ${gift.name}
+          </span>
+        `;
+        card.addEventListener("click", () => openGiftModal(gift.id));
+        giftsGrid.appendChild(card);
+      });
+    }
+
+    // ==================== NAVEGACIÓN ====================
+    function goToTree() {
+      welcomeScreen.classList.add("screen-hidden");
+      treeScreen.classList.remove("screen-hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goToWelcome() {
+      treeScreen.classList.add("screen-hidden");
+      welcomeScreen.classList.remove("screen-hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    welcomeTrigger.addEventListener("click", goToTree);
+    welcomeTrigger.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        goToTree();
+      }
+    });
+    backBtn.addEventListener("click", goToWelcome);
+
+    // ==================== MODO EDICIÓN ====================
+    toggleEditBtn.addEventListener("click", () => {
+      isEditMode = !isEditMode;
+      editBanner.classList.toggle("hidden", !isEditMode);
+      editModeLabel.textContent = isEditMode ? "Salir de Edición" : "Modo Edición";
+      toggleEditBtn.classList.toggle("bg-[#8b1e24]", isEditMode);
+      renderGifts();
+    });
+
+    // ==================== MODAL ====================
+    function openGiftModal(giftId) {
+      activeGiftId = giftId;
+      const gift = giftsData.find((g) => g.id === giftId);
+      if (!gift) return;
+
+      const entry = savedData[giftId] || {};
+      modalIndex.textContent = `Recuerdo ${gift.id} de 8`;
+      modalTitle.textContent = gift.name;
+      placeholderFilename.textContent = `Archivo esperado: ${gift.file}`;
+
+      const caption = entry.caption !== undefined ? entry.caption : gift.defaultCaption;
+      modalCaptionText.textContent = caption || gift.defaultCaption;
+      captionInput.value = caption;
+
+      modalPhoto.classList.add("hidden");
+      modalPlaceholder.classList.remove("hidden");
+      removePhotoBtn.classList.add("hidden");
+
+      if (entry.photo) {
+        modalPhoto.onerror = null;
+        modalPhoto.src = entry.photo;
+        modalPhoto.classList.remove("hidden");
+        modalPlaceholder.classList.add("hidden");
+        removePhotoBtn.classList.remove("hidden");
+      } else {
+        modalPhoto.onerror = () => {
+          modalPhoto.classList.add("hidden");
+          modalPlaceholder.classList.remove("hidden");
+        };
+        modalPhoto.onload = () => {
+          modalPhoto.classList.remove("hidden");
+          modalPlaceholder.classList.add("hidden");
+        };
+        modalPhoto.src = gift.file;
+      }
+
+      modalEditPanel.classList.toggle("hidden", !isEditMode);
+      quickEditToggle.textContent = isEditMode ? "Ocultar edición" : "Editar foto o dedicatoria";
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeGiftModal() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      photoInput.value = "";
+      activeGiftId = null;
+    }
+
+    closeModalBtn.addEventListener("click", closeGiftModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeGiftModal();
+    });
+
+    quickEditToggle.addEventListener("click", () => {
+      const isHidden = modalEditPanel.classList.contains("hidden");
+      modalEditPanel.classList.toggle("hidden", !isHidden);
+      quickEditToggle.textContent = isHidden ? "Ocultar edición" : "Editar foto o dedicatoria";
+    });
+
+    // Subir foto y comprimir ligeramente para localStorage
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !activeGiftId) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 900;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+
+          savedData[activeGiftId] = savedData[activeGiftId] || {};
+          savedData[activeGiftId].photo = dataUrl;
+          const ok = persistData();
+
+          modalPhoto.onerror = null;
+          modalPhoto.src = dataUrl;
+          modalPhoto.classList.remove("hidden");
+          modalPlaceholder.classList.add("hidden");
+          removePhotoBtn.classList.remove("hidden");
+          renderGifts();
+          if (ok) showToast("Foto guardada en este regalo");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    saveCaptionBtn.addEventListener("click", () => {
+      if (!activeGiftId) return;
+      const newCaption = captionInput.value.trim();
+      savedData[activeGiftId] = savedData[activeGiftId] || {};
+      savedData[activeGiftId].caption = newCaption;
+      if (persistData()) {
+        modalCaptionText.textContent = newCaption || "Un instante que guardo siempre conmigo.";
+        showToast("Dedicatoria guardada");
+      }
+    });
+
+    removePhotoBtn.addEventListener("click", () => {
+      if (!activeGiftId || !savedData[activeGiftId]) return;
+      delete savedData[activeGiftId].photo;
+      persistData();
+      const gift = giftsData.find((g) => g.id === activeGiftId);
+      modalPhoto.classList.add("hidden");
+      modalPlaceholder.classList.remove("hidden");
+      removePhotoBtn.classList.add("hidden");
+      if (gift) placeholderFilename.textContent = `Archivo esperado: ${gift.file}`;
+      renderGifts();
+      showToast("Foto quitada");
+    });
+
+    // ==================== NIEVE SUAVE EN CANVAS ====================
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let snowflakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function createSnowflakes() {
+      const count = Math.min(75, Math.floor(window.innerWidth / 10));
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.2 + 0.8,
+        speedY: Math.random() * 0.65 + 0.25,
+        speedX: Math.random() * 0.4 - 0.2,
+        opacity: Math.random() * 0.55 + 0.25
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      snowflakes.forEach((f) => {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(250, 243, 224, ${f.opacity})`;
+        ctx.fill();
+
+        f.y += f.speedY;
+        f.x += f.speedX;
+        if (f.y > canvas.height + 5) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width + 5) f.x = -5;
+        if (f.x < -5) f.x = canvas.width + 5;
+      });
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      createSnowflakes();
+    });
+
+    // ==================== INICIO ====================
+    window.onload = function () {
+      resizeCanvas();
+      createSnowflakes();
+      drawSnow();
+      renderGifts();
+    };
+  </script>
+</body>
+</html>
